@@ -1,0 +1,2397 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#2d6a4f">
+  <title>SOLVING · Tangkap Bebek Brain Battle</title>
+  <style>
+    :root {
+      --red: #ef4444;
+      --yellow: #eab308;
+      --green: #22c55e;
+      --blue: #3b82f6;
+      --farm-dark: #1b4332;
+      --farm-mid: #2d6a4f;
+      --ink: #16302b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, sans-serif;
+      color: var(--ink);
+      background: #d8f3dc;
+      touch-action: manipulation;
+    }
+
+    input {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 0;
+      touch-action: manipulation;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ================= STATE 1: START SCREEN (LOBBY) ================= */
+    #lobby {
+      width: 100vw;
+      height: 100dvh;
+      min-height: 0;
+      padding: 8px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 15% 15%, #fff3b066 0 12%, transparent 35%),
+        linear-gradient(180deg, #74c69d 0%, #40916c 55%, #1b4332 100%);
+    }
+
+    .lobby-card {
+      width: min(1340px, 100%);
+      height: calc(100dvh - 16px);
+      max-height: calc(100dvh - 16px);
+      overflow: hidden;
+      background: linear-gradient(145deg, #ffffffee, #f1faeeee);
+      border: 1px solid #ffffffcc;
+      border-radius: 22px;
+      box-shadow: 0 22px 70px #081c1566;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hero {
+      padding: 8px 18px;
+      color: #fff;
+      text-align: center;
+      background: linear-gradient(115deg, #1b4332, #2d6a4f, #52b788);
+      flex: 0 0 auto;
+    }
+
+    .brand {
+      font-size: 9px;
+      letter-spacing: .2em;
+      font-weight: 900;
+      color: #fefae0;
+    }
+
+    .hero h1 {
+      font-size: clamp(18px, 2.2vw, 27px);
+      margin: 2px 0;
+      line-height: 1.08;
+    }
+
+    .hero p {
+      margin: 0;
+      color: #e9f5db;
+      font-size: 11px;
+    }
+
+    .lobby-content {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(155px, clamp(165px, 16vw, 210px)) minmax(0, 1fr);
+      gap: clamp(8px, 1.2vw, 16px);
+      padding: 10px 14px;
+      min-height: 0;
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .section {
+      border: 1px solid #b7e4c7;
+      border-radius: 15px;
+      padding: 9px 11px;
+      background: #f8fff9f2;
+      min-width: 0;
+      box-shadow: 0 5px 18px #1b433212;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .section h2 {
+      font-size: 12px;
+      margin: 0 0 6px;
+      color: #1b4332;
+      font-weight: 900;
+    }
+
+    .lobby-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      width: 100%;
+      min-width: 0;
+      padding: 10px 7px;
+      background: linear-gradient(180deg, #fffdf0ee, #e9f5dbaa);
+      border: 1px solid #cdeac0;
+      border-radius: 18px;
+      box-shadow: 0 10px 28px #1b433214;
+      gap: 8px;
+    }
+
+    .game-logo {
+      width: clamp(104px, 11.5vw, 150px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      border: 6px solid #fff;
+      background: radial-gradient(circle at 35% 25%, #fff3b0, #95d5b2 65%, #2d6a4f);
+      box-shadow: 0 0 0 5px #52b78855, 0 12px 26px #1b433244;
+      animation: logoGlow 2.8s ease-in-out infinite alternate;
+      overflow: hidden;
+    }
+
+    @keyframes logoGlow {
+      from { box-shadow: 0 0 0 4px #52b78844, 0 8px 20px #1b433233; }
+      to { box-shadow: 0 0 0 7px #52b78877, 0 14px 30px #1b433255; }
+    }
+
+    .lobby-center h2 {
+      margin: 2px 0 4px;
+      font-size: clamp(12px, 1.1vw, 15px);
+      line-height: 1.25;
+      color: #1b4332;
+      font-weight: 950;
+    }
+
+    .lobby-center p {
+      font-size: 10px;
+      line-height: 1.4;
+      color: #386641;
+      margin: 0;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin: 3px 0;
+    }
+
+    .field label {
+      font-size: 10px;
+      font-weight: 850;
+      color: #386641;
+    }
+
+    .field input, .field select {
+      padding: 5px 8px;
+      border: 1px solid #b7e4c7;
+      border-radius: 8px;
+      background: #fff;
+      font-size: 12px;
+      min-height: 29px;
+      color: var(--ink);
+    }
+
+    .grid-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .player-choices {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .player-choice {
+      padding: 5px 3px;
+      border: 2px solid #d8f3dc;
+      border-radius: 10px;
+      background: #fff;
+      font-weight: 900;
+      color: #386641;
+      font-size: 11px;
+    }
+
+    .player-choice.active {
+      border-color: #2d6a4f;
+      background: #d8f3dc;
+      color: #1b4332;
+    }
+
+    .player-choice small {
+      display: block;
+      font-size: 8px;
+      margin-top: 1px;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+
+    .mode-tab {
+      padding: 7px 2px;
+      border-radius: 8px;
+      background: #e9f5db;
+      color: #386641;
+      font-weight: 850;
+      font-size: 9.5px;
+    }
+
+    .mode-tab.active {
+      background: #1b4332;
+      color: #fff;
+    }
+
+    .mode-panel {
+      display: none;
+    }
+
+    .mode-panel.active {
+      display: block;
+    }
+
+    .notice {
+      font-size: 10px;
+      line-height: 1.32;
+      color: #4f772d;
+      margin: 4px 0;
+    }
+
+    .secondary {
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #d8f3dc;
+      color: #1b4332;
+      font-weight: 850;
+      font-size: 11px;
+    }
+
+    .primary {
+      width: calc(100% - 24px);
+      margin: 0 12px 4px;
+      padding: 10px;
+      border-radius: 12px;
+      background: linear-gradient(100deg, #e07a5f, #d95d39);
+      color: #fff;
+      font-weight: 950;
+      font-size: 14px;
+      letter-spacing: .04em;
+      box-shadow: 0 4px 0 #9e2a2b;
+      flex: 0 0 auto;
+    }
+
+    .primary:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #9e2a2b;
+    }
+
+    .status {
+      font-size: 10px;
+      font-weight: 800;
+      min-height: 14px;
+      margin-top: 3px;
+    }
+
+    .status.ok { color: #15803d; }
+    .status.err { color: #dc2626; }
+
+    /* ================= STATE 2: PLAYING AREA ================= */
+    #game {
+      width: 100vw;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      background: #8ecae6;
+    }
+
+    .topbar {
+      height: 40px;
+      flex: 0 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 0 10px;
+      background: #1b4332;
+      color: #fff;
+      z-index: 10;
+    }
+
+    .topbar button {
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: #ffffff22;
+      border: 1px solid #ffffff38;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .topbar .title {
+      font-weight: 950;
+      font-size: clamp(10px, 1.3vw, 15px);
+      letter-spacing: .04em;
+    }
+
+    #statusStrip {
+      height: 22px;
+      flex: 0 0 22px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      font-size: 10px;
+      font-weight: 950;
+      color: #1b4332;
+      background: #fefae0;
+      border-bottom: 1px solid #e9edc9;
+      z-index: 9;
+    }
+
+    #questionArea {
+      z-index: 8;
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: repeat(var(--count, 4), minmax(0, 1fr));
+      gap: 5px;
+      padding: 4px 6px;
+      background: #e9f5db;
+      border-bottom: 2px solid #b7e4c7;
+    }
+
+    .q-card {
+      min-width: 0;
+      border: 2px solid var(--pc);
+      border-radius: 10px;
+      background: #fffffff0;
+      overflow: hidden;
+      text-align: center;
+      box-shadow: 0 2px 6px #00000012;
+    }
+
+    .q-head {
+      padding: 3px 6px;
+      background: var(--pc);
+      color: #fff;
+      font-size: clamp(9px, 0.95vw, 12px);
+      font-weight: 950;
+      display: flex;
+      justify-content: space-between;
+      gap: 3px;
+      text-shadow: 0 1px 1px #00000044;
+    }
+
+    .q-score {
+      white-space: nowrap;
+    }
+
+    .q-text {
+      padding: 4px 5px;
+      font-weight: 950;
+      font-size: clamp(12px, 1.5vw, 20px);
+      line-height: 1.12;
+      overflow-wrap: anywhere;
+      min-height: 32px;
+      display: grid;
+      place-items: center;
+    }
+
+    .q-feedback {
+      font-size: 9.5px;
+      font-weight: 900;
+      min-height: 15px;
+      padding: 0 4px 2px;
+      color: #386641;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .q-feedback.good { color: #0b8738; }
+    .q-feedback.bad { color: #d32828; }
+
+    /* ================= FARM & DUCK POND ARENA ================= */
+    #arena {
+      position: relative;
+      flex: 1;
+      min-height: 110px;
+      overflow: hidden;
+      isolation: isolate;
+      background: linear-gradient(180deg, #90e0ef 0%, #caf0f8 24%, #80ed99 24.5%, #57cc99 42%, #48cae4 44%, #0096c7 75%, #0077b6 100%);
+    }
+
+    .farm-scenery {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .farm-scenery svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .pond-ripple {
+      position: absolute;
+      border: 2px solid #ffffff55;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: ripplePulse 4.5s ease-in-out infinite;
+    }
+
+    @keyframes ripplePulse {
+      0%, 100% { transform: scale(0.92); opacity: 0.35; }
+      50% { transform: scale(1.08); opacity: 0.7; }
+    }
+
+    #duckLayer, #handLayer {
+      position: absolute;
+      inset: 0;
+    }
+
+    #duckLayer { z-index: 3; pointer-events: none; }
+    #handLayer { z-index: 5; pointer-events: none; }
+
+    /* Bebek */
+    .duck {
+      position: absolute;
+      width: clamp(54px, 6.4vw, 88px);
+      height: clamp(46px, 5.4vw, 74px);
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      will-change: left, top;
+      filter: drop-shadow(0 4px 4px #032b4355);
+      transition: transform 0.12s ease;
+    }
+
+    .duck-art {
+      width: 100%;
+      height: 100%;
+      transition: transform 0.18s ease;
+    }
+
+    .duck-label {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      width: max-content;
+      max-width: min(175px, 38vw);
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #102a43eb;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 5px #00000055;
+      font-size: clamp(10px, 1.15vw, 15px);
+      font-weight: 950;
+      line-height: 1.15;
+      text-align: center;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .duck.caught {
+      z-index: 6;
+      filter: drop-shadow(0 6px 10px #00000066);
+      animation: duckWiggle 0.35s ease-in-out infinite alternate;
+    }
+
+    .duck.caught .duck-label {
+      background: var(--holder-color, #e07a5f);
+      border-color: #fff;
+    }
+
+    @keyframes duckWiggle {
+      from { transform: translate(-50%, -44%) rotate(-6deg) scale(1.06); }
+      to { transform: translate(-50%, -44%) rotate(6deg) scale(1.06); }
+    }
+
+    .duck.collected {
+      transition: left 0.45s cubic-bezier(.2, .8, .2, 1), top 0.45s cubic-bezier(.2, .8, .2, 1), transform 0.45s ease, opacity 0.45s ease !important;
+      transform: translate(-50%, -50%) scale(0.15) !important;
+      opacity: 0 !important;
+    }
+
+    /* Tangan Pemain */
+    .hand-unit {
+      position: absolute;
+      width: clamp(58px, 6.8vw, 90px);
+      height: clamp(64px, 7.5vw, 98px);
+      transform: translate(-50%, -50%);
+      will-change: left, top;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 6px 6px #00000055);
+      transition: transform 0.1s ease;
+    }
+
+    .hand-unit.grabbing {
+      transform: translate(-50%, -50%) scale(0.92);
+    }
+
+    .hand-unit svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .hand-tag {
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--pc);
+      color: #fff;
+      border: 1.5px solid #fff;
+      font-size: 9px;
+      font-weight: 950;
+      white-space: nowrap;
+      text-shadow: 0 1px 1px #00000055;
+      box-shadow: 0 2px 4px #00000044;
+    }
+
+    /* ================= BOTTOM PLAYER CONTROL PANEL ================= */
+    #controlArea {
+      z-index: 10;
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: repeat(var(--count, 4), minmax(0, 1fr));
+      gap: 6px;
+      padding: 5px 6px;
+      background: #d8f3dc;
+      border-top: 2px solid #95d5b2;
+    }
+
+    .control-card {
+      min-width: 0;
+      border: 2.5px solid var(--pc);
+      border-radius: 12px;
+      background: #fffffff2;
+      padding: 4px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      box-shadow: 0 2px 6px #00000014;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: clamp(9px, 0.95vw, 11.5px);
+      font-weight: 950;
+      color: var(--pc);
+    }
+
+    .control-header .hand-state-pill {
+      font-size: 8.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #edf2f7;
+      color: #334155;
+    }
+
+    .control-header .hand-state-pill.holding {
+      background: var(--pc);
+      color: #fff;
+    }
+
+    .control-body {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: clamp(64px, 9.5vh, 84px);
+    }
+
+    /* Analog Virtual */
+    .analog-base {
+      position: relative;
+      width: clamp(62px, 8.8vh, 80px);
+      height: clamp(62px, 8.8vh, 80px);
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffffff, #e2e8f0);
+      border: 3px solid var(--pc);
+      box-shadow: inset 0 3px 8px #00000022, 0 2px 5px #00000018;
+      display: grid;
+      place-items: center;
+      touch-action: none;
+    }
+
+    .analog-base::before {
+      content: "✚";
+      font-size: 18px;
+      color: #94a3b866;
+      pointer-events: none;
+    }
+
+    .analog-knob {
+      position: absolute;
+      width: 44%;
+      height: 44%;
+      border-radius: 50%;
+      background: var(--pc);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 3px 6px #00000044;
+      pointer-events: none;
+      transform: translate(0px, 0px);
+      will-change: transform;
+    }
+
+    /* Tombol Tangkap/Lepaskan & Ambil Bebek */
+    .action-stack {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      height: 100%;
+      justify-content: center;
+    }
+
+    .act-btn {
+      width: 100%;
+      padding: 6px 4px;
+      border-radius: 9px;
+      font-size: clamp(9.5px, 1.05vw, 12.5px);
+      font-weight: 950;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      box-shadow: 0 3px 0 #00000033;
+      touch-action: none;
+      transition: transform 0.08s ease, filter 0.12s ease, opacity 0.15s ease;
+    }
+
+    .act-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #00000033;
+    }
+
+    .grab-btn {
+      background: var(--pc);
+      text-shadow: 0 1px 1px #00000044;
+    }
+
+    .grab-btn.release-mode {
+      background: #475569;
+    }
+
+    .collect-btn {
+      background: #15803d;
+    }
+
+    .collect-btn:disabled {
+      background: #cbd5e1;
+      color: #64748b;
+      box-shadow: none;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    .collect-btn:not(:disabled) {
+      animation: pulseCollect 1.1s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseCollect {
+      from { filter: brightness(1); transform: scale(1); }
+      to { filter: brightness(1.15); transform: scale(1.02); }
+    }
+
+    /* ================= STATE 3: GAME OVER OVERLAY ================= */
+    #overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: #081c15e6;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+
+    .overlay-card {
+      width: min(100%, 500px);
+      text-align: center;
+      background: #fff;
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 20px 60px #00000066;
+    }
+
+    .overlay-card h2 {
+      margin: 8px 0 4px;
+      color: #1b4332;
+    }
+
+    .winner-scores {
+      display: grid;
+      gap: 6px;
+      margin: 12px 0 16px;
+      text-align: left;
+    }
+
+    .winner-row {
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: #f1faee;
+      font-weight: 850;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* ================= RESPONSIVE MOBILE / PORTRAIT ================= */
+    @media (max-width: 720px) {
+      #lobby { padding: 4px; }
+      .lobby-card { height: calc(100dvh - 8px); max-height: calc(100dvh - 8px); }
+      .hero { padding: 5px 10px; }
+      .hero h1 { font-size: 16px; }
+      .hero p, .brand { font-size: 8.5px; }
+      .lobby-content {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        gap: 5px;
+        padding: 5px;
+      }
+      .lobby-center {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        flex-direction: row;
+        min-height: 62px;
+        padding: 4px 8px;
+      }
+      .game-logo { width: 54px; min-width: 54px; border-width: 3px; }
+      .lobby-center h2 { font-size: 11px; margin: 0 0 2px; }
+      .lobby-center p { font-size: 8px; }
+      .section { padding: 6px; }
+      .section h2 { font-size: 10px; margin-bottom: 4px; }
+      .field label { font-size: 8.5px; }
+      .field input, .field select { font-size: 10.5px; min-height: 25px; padding: 3px 5px; }
+      .mode-tab { font-size: 8px; padding: 5px 1px; }
+      .primary { padding: 8px; font-size: 12px; }
+
+      .topbar { height: 36px; flex-basis: 36px; padding: 0 6px; }
+      .topbar .title { display: none; }
+      #statusStrip { height: 20px; flex-basis: 20px; font-size: 9px; }
+      #questionArea { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; padding: 3px; }
+      .q-text { font-size: 13px; min-height: 26px; padding: 2px 4px; }
+      #controlArea { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; }
+      .control-body { min-height: 58px; }
+      .analog-base { width: 56px; height: 56px; }
+      .act-btn { padding: 5px 3px; font-size: 9.5px; }
+    }
+
+    @media (max-height: 620px) and (min-width: 721px) {
+      .hero { padding: 4px 12px; }
+      .hero h1 { font-size: 19px; }
+      .lobby-content { padding: 6px 10px; gap: 8px; }
+      .game-logo { width: 88px; }
+      .q-text { min-height: 26px; padding: 2px 4px; }
+      .control-body { min-height: 58px; }
+      .analog-base { width: 56px; height: 56px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= 1. START SCREEN / PENGATURAN ================= -->
+  <section id="lobby">
+    <div class="lobby-card">
+      <header class="hero">
+        <div class="brand">SOLVING · SMART ONLINE LEARNING</div>
+        <h1>TANGKAP BEBEK BRAIN BATTLE</h1>
+        <p>Belajar, Berlatih, Berkembang · Tangkap bebek dengan jawaban yang paling tepat!</p>
+      </header>
+
+      <div class="lobby-content">
+        <!-- KOLOM 1: PENGATURAN PERMAINAN -->
+        <section class="section">
+          <div>
+            <h2>01 / PENGATURAN PERMAINAN</h2>
+
+            <div class="field">
+              <label>JUMLAH PEMAIN</label>
+              <div class="player-choices" id="playerChoices">
+                <button type="button" class="player-choice" data-count="2">2 PEMAIN<small>Merah · Kuning</small></button>
+                <button type="button" class="player-choice" data-count="3">3 PEMAIN<small>+ Hijau</small></button>
+                <button type="button" class="player-choice active" data-count="4">4 PEMAIN<small>+ Biru</small></button>
+              </div>
+              <div id="deviceNote" class="notice"></div>
+            </div>
+
+            <div class="grid-2col">
+              <div class="field">
+                <label>KECEPATAN BEBEK</label>
+                <select id="duckSpeed">
+                  <option value="slow">Lambat · Santai</option>
+                  <option value="normal" selected>Sedang · Normal</option>
+                  <option value="fast">Cepat · Lincah</option>
+                  <option value="turbo">Super Cepat</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label>POIN MENANG</label>
+                <select id="target">
+                  <option value="100" selected>100 poin · standar</option>
+                  <option value="150">150 poin · menengah</option>
+                  <option value="200">200 poin · panjang</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2col">
+              <div class="field">
+                <label>JENIS SOAL OTOMATIS</label>
+                <select id="operation">
+                  <option value="mix">Campuran (+ − × ÷)</option>
+                  <option value="add">Penjumlahan (+)</option>
+                  <option value="sub">Pengurangan (−)</option>
+                  <option value="mul">Perkalian (×)</option>
+                  <option value="div">Pembagian (÷)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label>KESULITAN</label>
+                <select id="level">
+                  <option value="easy">Mudah (s.d. 25)</option>
+                  <option value="medium" selected>Sedang (s.d. 60)</option>
+                  <option value="hard">Menantang (s.d. 120)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>JUMLAH BEBEK DI KOLAM</label>
+              <select id="duckCount">
+                <option value="2" selected>8 bebek · standar</option>
+                <option value="3">12 bebek</option>
+                <option value="4">16 bebek</option>
+              </select>
+              <div class="notice" id="duckCountNote">4 pemain × 2 bebek = 8 bebek di kolam peternakan.</div>
+            </div>
+          </div>
+
+          <p class="notice" style="margin-bottom:0">
+            <strong>Cara Main:</strong> Gerakkan tangan dengan <b>Analog Virtual</b>, tekan <b>TANGKAP</b> saat mengenai bebek (atau <b>LEPASKAN</b> untuk melepas), lalu tekan <b>AMBIL</b> untuk mengambil bebek ke keranjang (+10 benar, −5 salah).
+          </p>
+        </section>
+
+        <!-- KOLOM TENGAH: LOGO & INFO -->
+        <aside class="lobby-center">
+          <div class="game-logo" aria-label="Logo Tangkap Bebek">
+            <svg viewBox="0 0 120 120" width="84%" height="84%">
+              <circle cx="60" cy="72" r="32" fill="#ffd43b" stroke="#fff" stroke-width="3"/>
+              <circle cx="74" cy="42" r="20" fill="#ffd43b" stroke="#fff" stroke-width="3"/>
+              <path d="M90 42 Q110 40 107 49 Q96 53 89 48 Z" fill="#ff922b" stroke="#d9480f" stroke-width="2"/>
+              <circle cx="78" cy="38" r="3.5" fill="#1e293b"/>
+              <circle cx="79" cy="37" r="1.2" fill="#fff"/>
+              <path d="M44 68 Q60 56 72 72 Q58 84 44 68 Z" fill="#fcc419" stroke="#f59f00" stroke-width="2"/>
+              <path d="M24 88 Q45 82 60 88 Q75 94 96 88" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <h2>SOLVING<br>TANGKAP BEBEK<br>BRAIN BATTLE</h2>
+            <p>Arena Peternakan Multi-Touch.<br>Tangkap &amp; ambil bebek jawaban yang benar!</p>
+          </div>
+        </aside>
+
+        <!-- KOLOM 2: SUMBER SOAL -->
+        <section class="section">
+          <div>
+            <h2>02 / PILIH SUMBER SOAL</h2>
+            <div class="mode-tabs">
+              <button type="button" class="mode-tab active" data-mode="default">OTOMATIS</button>
+              <button type="button" class="mode-tab" data-mode="modular">BANK LOKAL</button>
+              <button type="button" class="mode-tab" data-mode="firebase">KODE SOAL</button>
+              <button type="button" class="mode-tab" data-mode="excel">EXCEL</button>
+            </div>
+
+            <div class="mode-panel active" id="panel-default">
+              <p class="notice">Soal berhitung dibuat otomatis secara acak dan berbeda untuk setiap pemain.</p>
+            </div>
+
+            <div class="mode-panel" id="panel-modular">
+              <p class="notice" id="modularInfo">Menggunakan daftar soal dari variabel <code>MODULAR_QUESTION_BANK</code> di bagian atas skrip.</p>
+            </div>
+
+            <div class="mode-panel" id="panel-firebase">
+              <div class="field">
+                <label>KODE BANK SOAL</label>
+                <input id="firebaseCode" placeholder="Contoh: K3MTK-01" autocomplete="off">
+              </div>
+              <button type="button" class="secondary" id="checkCode">Periksa kode soal</button>
+              <div class="status" id="codeStatus"></div>
+            </div>
+
+            <div class="mode-panel" id="panel-excel">
+              <div class="field">
+                <label>FILE EXCEL (.xlsx / .xls)</label>
+                <input type="file" id="excelFile" accept=".xlsx,.xls">
+                <div class="notice">Soal Excel yang sudah dibaca tersimpan otomatis di browser.</div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="secondary" id="uploadExcel">Baca file</button>
+                <button type="button" class="secondary" id="downloadTemplate">Unduh template</button>
+              </div>
+              <div class="status" id="excelStatus">Kolom: q, a, w1, w2, w3.</div>
+            </div>
+          </div>
+
+          <p class="notice" style="margin-bottom:0">
+            Mendukung 4 pemain bersamaan di Smart TV (IFP) &amp; hingga 2 pemain di HP.
+          </p>
+        </section>
+      </div>
+
+      <button type="button" id="start" class="primary">MULAI TANGKAP BEBEK 🦆</button>
+      <div id="startStatus" class="status" style="margin:0 22px 6px"></div>
+    </div>
+  </section>
+
+  <!-- ================= 2. PLAYING AREA ================= -->
+  <main id="game" class="hidden">
+    <header class="topbar">
+      <button type="button" id="back">⌂ HOME</button>
+      <div class="title">SOLVING · TANGKAP BEBEK BRAIN BATTLE</div>
+      <div style="display:flex;gap:5px">
+        <button type="button" id="fullscreenBtn" title="Layar penuh">⛶ FULLSCREEN</button>
+        <button type="button" id="soundToggle">🔊 SUARA ON</button>
+        <button type="button" id="restart">↻ ULANG</button>
+      </div>
+    </header>
+
+    <div id="statusStrip">
+      <span id="duckTotalLabel">KOLAM PETERNAKAN · 8 BEBEK</span>
+      <span id="speedLabel">KECEPATAN: SEDANG</span>
+      <span id="targetLabel">TARGET 100 POIN</span>
+    </div>
+
+    <section id="questionArea" style="--count:4"></section>
+
+    <section id="arena">
+      <!-- Latar Peternakan & Kolam Bebek -->
+      <div class="farm-scenery" aria-hidden="true">
+        <svg viewBox="0 0 1200 500" preserveAspectRatio="none">
+          <!-- Bukit Hijau Latar Belakang -->
+          <path d="M0 135 Q280 75 580 125 T1200 110 L1200 220 L0 220 Z" fill="#74c69d"/>
+          <path d="M0 155 Q420 115 820 148 T1200 130 L1200 230 L0 230 Z" fill="#52b788"/>
+
+          <!-- Awan Lembut -->
+          <g fill="#ffffffcc">
+            <ellipse cx="180" cy="42" rx="45" ry="16"/>
+            <ellipse cx="212" cy="38" rx="34" ry="14"/>
+            <ellipse cx="940" cy="48" rx="52" ry="17"/>
+            <ellipse cx="978" cy="43" rx="36" ry="14"/>
+          </g>
+
+          <!-- Lumbung Peternakan Merah (Barn) di Kiri Atas -->
+          <g transform="translate(55, 34)">
+            <rect x="82" y="18" width="26" height="72" rx="10" fill="#adb5bd" stroke="#6c757d" stroke-width="2"/>
+            <path d="M82 22 Q95 6 108 22 Z" fill="#e63946"/>
+            <polygon points="10,45 48,14 86,45 86,90 10,90" fill="#d62828" stroke="#fff" stroke-width="2.5"/>
+            <polygon points="4,47 48,10 92,47" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+            <rect x="33" y="56" width="30" height="34" fill="#9e2a2b" stroke="#fff" stroke-width="2"/>
+            <line x1="33" y1="56" x2="63" y2="90" stroke="#fff" stroke-width="2"/>
+            <line x1="63" y1="56" x2="33" y2="90" stroke="#fff" stroke-width="2"/>
+            <rect x="40" y="28" width="16" height="14" fill="#fefae0" stroke="#fff" stroke-width="1.5"/>
+          </g>
+
+          <!-- Tumpukan Jerami (Hay Bales) di Kanan Atas -->
+          <g transform="translate(1035, 76)">
+            <ellipse cx="32" cy="24" rx="26" ry="18" fill="#f4a261" stroke="#e76f51" stroke-width="2"/>
+            <ellipse cx="75" cy="26" rx="26" ry="18" fill="#e9c46a" stroke="#f4a261" stroke-width="2"/>
+            <ellipse cx="52" cy="10" rx="24" ry="16" fill="#f4a261" stroke="#e76f51" stroke-width="2"/>
+          </g>
+
+          <!-- Pagar Kayu Peternakan Sepanjang Tepi Atas -->
+          <g fill="#bc6c25" stroke="#7f4f24" stroke-width="1.5">
+            <rect x="0" y="128" width="1200" height="7"/>
+            <rect x="0" y="144" width="1200" height="7"/>
+            <rect x="40" y="118" width="10" height="42" rx="2"/>
+            <rect x="160" y="118" width="10" height="42" rx="2"/>
+            <rect x="280" y="118" width="10" height="42" rx="2"/>
+            <rect x="400" y="118" width="10" height="42" rx="2"/>
+            <rect x="520" y="118" width="10" height="42" rx="2"/>
+            <rect x="640" y="118" width="10" height="42" rx="2"/>
+            <rect x="760" y="118" width="10" height="42" rx="2"/>
+            <rect x="880" y="118" width="10" height="42" rx="2"/>
+            <rect x="1000" y="118" width="10" height="42" rx="2"/>
+            <rect x="1120" y="118" width="10" height="42" rx="2"/>
+          </g>
+
+          <!-- Tepi Rumput & Kolam Air Bebek -->
+          <path d="M0 212 Q300 192 600 214 T1200 205 L1200 500 L0 500 Z" fill="#e9edc9"/>
+          <path d="M0 224 Q300 205 600 226 T1200 218 L1200 500 L0 500 Z" fill="#48cae4"/>
+          <path d="M0 265 Q360 245 740 270 T1200 260 L1200 500 L0 500 Z" fill="#0096c7" opacity="0.55"/>
+
+          <!-- Daun Teratai (Lily Pads) -->
+          <g fill="#52b788" stroke="#2d6a4f" stroke-width="2">
+            <ellipse cx="140" cy="310" rx="34" ry="14"/>
+            <ellipse cx="1040" cy="340" rx="38" ry="15"/>
+            <ellipse cx="590" cy="435" rx="32" ry="13"/>
+          </g>
+          <circle cx="145" cy="306" r="6" fill="#ffafcc"/>
+          <circle cx="1032" cy="336" r="6" fill="#fff3b0"/>
+
+          <!-- Alang-Alang / Tanaman Air di Pojok -->
+          <g stroke="#2d6a4f" stroke-width="4" stroke-linecap="round" fill="none">
+            <path d="M25 495 Q18 440 10 410"/>
+            <path d="M38 495 Q42 435 52 405"/>
+            <path d="M1160 495 Q1152 435 1142 400"/>
+            <path d="M1175 495 Q1182 445 1190 415"/>
+          </g>
+        </svg>
+
+        <div class="pond-ripple" style="left:22%;top:56%;width:90px;height:32px;"></div>
+        <div class="pond-ripple" style="left:68%;top:64%;width:110px;height:36px;animation-delay:-2s;"></div>
+        <div class="pond-ripple" style="left:44%;top:74%;width:85px;height:28px;animation-delay:-3.2s;"></div>
+      </div>
+
+      <!-- Layer Bebek & Tangan -->
+      <div id="duckLayer"></div>
+      <div id="handLayer"></div>
+    </section>
+
+    <section id="controlArea" style="--count:4"></section>
+  </main>
+
+  <!-- ================= 3. GAME OVER OVERLAY ================= -->
+  <div id="overlay" class="hidden">
+    <div class="overlay-card">
+      <div style="font-size:48px">🏆🦆</div>
+      <h2 id="winnerTitle">SELAMAT!</h2>
+      <p id="winnerDesc">Pemenang permainan.</p>
+      <div id="winnerScores" class="winner-scores"></div>
+      <button type="button" class="primary" id="playAgain" style="width:100%;margin:0">BERMAIN LAGI</button>
+      <button type="button" class="secondary" id="overlayMenu" style="margin-top:9px;width:100%">HOME / PENGATURAN</button>
+    </div>
+  </div>
+
+  <!-- Firebase & SheetJS (Opsional jika menggunakan Kode Soal / Excel) -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <script>
+    'use strict';
+
+    /* =========================================================================
+       KUSTOMISASI SOAL MUDAH (MODULAR DATA)
+       Cara menambah atau mengubah soal:
+       - Tambahkan objek baru ke dalam array MODULAR_QUESTION_BANK di bawah ini.
+       - Format setiap soal:
+         { q: "Teks Pertanyaan", a: "Jawaban Benar", w1: "Pengecoh 1", w2: "Pengecoh 2", w3: "Pengecoh 3" }
+       - Pilih tab "BANK LOKAL" di halaman utama untuk memainkan soal-soal ini.
+       ========================================================================= */
+    const MODULAR_QUESTION_BANK = [
+      { q: "Hewan bebek berkembang biak dengan cara?", a: "Bertelur", w1: "Melahirkan", w2: "Membelah diri", w3: "Bertunas" },
+      { q: "Ibukota negara Indonesia adalah?", a: "Jakarta", w1: "Bandung", w2: "Surabaya", w3: "Medan" },
+      { q: "Hasil dari 15 × 4 adalah?", a: "60", w1: "45", w2: "50", w3: "75" },
+      { q: "Bagian tumbuhan yang menyerap air dari tanah?", a: "Akar", w1: "Daun", w2: "Bunga", w3: "Batang" },
+      { q: "Sila ke-3 Pancasila dilambangkan dengan?", a: "Pohon Beringin", w1: "Bintang", w2: "Rantai", w3: "Kepala Banteng" },
+      { q: "1 jam sama dengan berapa menit?", a: "60 menit", w1: "30 menit", w2: "100 menit", w3: "45 menit" },
+      { q: "Planet terdekat dari Matahari adalah?", a: "Merkurius", w1: "Venus", w2: "Mars", w3: "Bumi" },
+      { q: "Hasil dari 144 ÷ 12 adalah?", a: "12", w1: "14", w2: "11", w3: "16" },
+      { q: "Lawan kata dari 'Hemat' adalah?", a: "Boros", w1: "Rajin", w2: "Cermat", w3: "Tekun" },
+      { q: "Alat pernapasan pada ikan adalah?", a: "Insang", w1: "Paru-paru", w2: "Trakea", w3: "Kulit" },
+      { q: "Sudut siku-siku besarnya adalah?", a: "90°", w1: "45°", w2: "180°", w3: "60°" },
+      { q: "Benda cair berubah menjadi gas disebut?", a: "Menguap", w1: "Membeku", w2: "Mencair", w3: "Menyublim" }
+    ];
+
+    /* =========================================================================
+       KONFIGURASI FIREBASE & KONSTANTA WARNA TIM
+       ========================================================================= */
+    const firebaseConfig = {
+      apiKey: "AIzaSyBel2Z7SYGcN2kyFwmR3nWJQsF3KWC-_Mk",
+      authDomain: "bank-soal-sd.firebaseapp.com",
+      databaseURL: "https://bank-soal-sd-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "bank-soal-sd",
+      storageBucket: "bank-soal-sd.firebasestorage.app",
+      messagingSenderId: "992474126052",
+      appId: "1:992474126052:web:551a3760d4ef932e163ef1"
+    };
+
+    let db = null;
+    try {
+      if (window.firebase) {
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        db = firebase.database();
+      }
+    } catch (e) {
+      console.warn('Firebase tidak tersedia:', e);
+    }
+
+    // 4 Warna Tim Wajib: Merah, Kuning, Hijau, Biru
+    const TEAM_COLORS = [
+      { name: 'MERAH',  css: '#ef4444', dark: '#b91c1c', light: '#fca5a5' },
+      { name: 'KUNING', css: '#eab308', dark: '#a16207', light: '#fef08a' },
+      { name: 'HIJAU',  css: '#22c55e', dark: '#15803d', light: '#86efac' },
+      { name: 'BIRU',   css: '#3b82f6', dark: '#1d4ed8', light: '#93c5fd' }
+    ];
+
+    const DUCK_SPEED_CONFIG = {
+      slow:   { label: 'LAMBAT',      pxPerSec: 45 },
+      normal: { label: 'SEDANG',      pxPerSec: 88 },
+      fast:   { label: 'CEPAT',       pxPerSec: 138 },
+      turbo:  { label: 'SUPER CEPAT', pxPerSec: 195 }
+    };
+
+    /* =========================================================================
+       MANAJEMEN STATE & TIMER BERSIH (ANTI-BUG RESET)
+       ========================================================================= */
+    let gameState = 'START_SCREEN'; // 'START_SCREEN' | 'PLAYING' | 'GAME_OVER'
+    let selectedCount = 4;
+    let sourceMode = 'default';
+    let firebaseBank = [];
+    let customBank = [];
+    let cachedFirebaseCode = '';
+    let players = [];
+    let ducks = [];
+    let targetScore = 100;
+    let ducksPerPlayer = 2;
+    let currentSpeedKey = 'normal';
+    let soundOn = true;
+    let audioCtx = null;
+    let usedQuestions = new Set();
+
+    // Pelacakan AnimationFrame & Timer agar bersih 100% saat reset
+    let animFrameId = null;
+    let lastFrameTime = 0;
+    let musicTimer = null;
+    let musicStep = 0;
+    const activeTimeouts = new Set();
+
+    function safeTimeout(fn, delay) {
+      const id = setTimeout(() => {
+        activeTimeouts.delete(id);
+        fn();
+      }, delay);
+      activeTimeouts.add(id);
+      return id;
+    }
+
+    function clearAllTimers() {
+      if (animFrameId !== null) {
+        cancelAnimationFrame(animFrameId);
+        animFrameId = null;
+      }
+      if (musicTimer !== null) {
+        clearInterval(musicTimer);
+        musicTimer = null;
+      }
+      activeTimeouts.forEach(id => clearTimeout(id));
+      activeTimeouts.clear();
+    }
+
+    const $ = id => document.getElementById(id);
+    const isPhone = () => matchMedia('(max-width:720px)').matches || (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 600);
+
+    function setStatus(id, msg, type = '') {
+      const el = $(id);
+      if (!el) return;
+      el.textContent = msg;
+      el.className = 'status ' + type;
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function randFloat(min, max) {
+      return min + Math.random() * (max - min);
+    }
+
+    /* =========================================================================
+       PENYIMPANAN PENGATURAN LOKAL (LOCALSTORAGE)
+       ========================================================================= */
+    const STORAGE_KEY = 'solvingTangkapBebekV1';
+
+    function readSavedState() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          selectedCount,
+          sourceMode,
+          duckSpeed: $('duckSpeed').value,
+          target: $('target').value,
+          operation: $('operation').value,
+          level: $('level').value,
+          duckCount: $('duckCount').value,
+          firebaseCode: $('firebaseCode').value.trim().toUpperCase(),
+          cachedFirebaseCode,
+          firebaseBank,
+          customBank,
+          excelName: window.savedExcelName || ''
+        }));
+      } catch (e) {
+        console.warn('Gagal menyimpan pengaturan:', e);
+      }
+    }
+
+    const savedState = readSavedState();
+
+    function selectCount(n, reset = true) {
+      if (isPhone() && n > 2) n = 2;
+      selectedCount = n;
+      document.querySelectorAll('.player-choice').forEach(b => {
+        b.classList.toggle('active', +b.dataset.count === n);
+      });
+      updateDuckCountUI(reset);
+      saveState();
+    }
+
+    document.querySelectorAll('.player-choice').forEach(b => {
+      b.addEventListener('click', () => selectCount(+b.dataset.count));
+    });
+
+    function updateDeviceUI() {
+      const phone = isPhone();
+      $('deviceNote').textContent = phone
+        ? 'HP: maksimal 2 pemain (Merah & Kuning).'
+        : 'Laptop / Smart TV: mendukung 2, 3, hingga 4 pemain bersamaan.';
+      document.querySelectorAll('.player-choice').forEach(b => {
+        b.disabled = phone && +b.dataset.count > 2;
+        b.style.opacity = b.disabled ? '.35' : '1';
+      });
+      if (phone && selectedCount > 2) selectCount(2);
+    }
+
+    function updateDuckCountUI(reset = false) {
+      const options = selectedCount === 4 ? [2, 3, 4] : [3, 4];
+      const previous = +$('duckCount').value;
+      $('duckCount').innerHTML = options.map((per, i) =>
+        `<option value="${per}">${selectedCount * per} bebek${i === 0 ? ' · standar' : ''} (${per} per pemain)</option>`
+      ).join('');
+      $('duckCount').value = (!reset && options.includes(previous)) ? String(previous) : String(options[0]);
+      const n = +$('duckCount').value;
+      const total = selectedCount * n;
+      $('duckCountNote').textContent = `${selectedCount} pemain × ${n} bebek = ${total} bebek di kolam (1 jawaban benar + ${n - 1} pengecoh per pemain).`;
+      if ($('duckTotalLabel')) $('duckTotalLabel').textContent = `KOLAM PETERNAKAN · ${total} BEBEK`;
+    }
+
+    function showSourceMode() {
+      document.querySelectorAll('.mode-tab').forEach(x => x.classList.toggle('active', x.dataset.mode === sourceMode));
+      document.querySelectorAll('.mode-panel').forEach(x => x.classList.toggle('active', x.id === 'panel-' + sourceMode));
+    }
+
+    // Pulihkan pengaturan tersimpan
+    selectedCount = Number(savedState.selectedCount) || (isPhone() ? 2 : 4);
+    sourceMode = ['default', 'modular', 'firebase', 'excel'].includes(savedState.sourceMode) ? savedState.sourceMode : 'default';
+    firebaseBank = Array.isArray(savedState.firebaseBank) ? savedState.firebaseBank : [];
+    customBank = Array.isArray(savedState.customBank) ? savedState.customBank : [];
+    cachedFirebaseCode = savedState.cachedFirebaseCode || '';
+    window.savedExcelName = savedState.excelName || '';
+
+    $('duckSpeed').value = DUCK_SPEED_CONFIG[savedState.duckSpeed] ? savedState.duckSpeed : 'normal';
+    $('target').value = ['100', '150', '200'].includes(String(savedState.target)) ? String(savedState.target) : '100';
+    $('operation').value = ['mix', 'add', 'sub', 'mul', 'div'].includes(savedState.operation) ? savedState.operation : 'mix';
+    $('level').value = ['easy', 'medium', 'hard'].includes(savedState.level) ? savedState.level : 'medium';
+    $('firebaseCode').value = savedState.firebaseCode || cachedFirebaseCode || '';
+    $('modularInfo').innerHTML = `Tersedia <strong>${MODULAR_QUESTION_BANK.length} soal</strong> pada variabel <code>MODULAR_QUESTION_BANK</code> di bagian atas tag <code>&lt;script&gt;</code>.`;
+
+    selectCount(selectedCount, false);
+    if (savedState.duckCount) {
+      const f = String(savedState.duckCount);
+      if ([...$('duckCount').options].some(o => o.value === f)) $('duckCount').value = f;
+      updateDuckCountUI(false);
+    }
+    updateDeviceUI();
+    showSourceMode();
+
+    if (sourceMode === 'firebase' && firebaseBank.length && cachedFirebaseCode === $('firebaseCode').value.trim().toUpperCase()) {
+      setStatus('codeStatus', `✓ ${firebaseBank.length} soal tersimpan siap digunakan.`, 'ok');
+    }
+    if (sourceMode === 'excel' && customBank.length) {
+      setStatus('excelStatus', `✓ ${customBank.length} soal tersimpan${window.savedExcelName ? ' · ' + window.savedExcelName : ''}.`, 'ok');
+    }
+
+    ['duckSpeed', 'target', 'operation', 'level'].forEach(id => $(id).addEventListener('change', saveState));
+    $('duckCount').addEventListener('change', () => { updateDuckCountUI(false); saveState(); });
+    $('firebaseCode').addEventListener('input', () => {
+      const cur = $('firebaseCode').value.trim().toUpperCase();
+      if (cachedFirebaseCode && cur !== cachedFirebaseCode) {
+        firebaseBank = [];
+        setStatus('codeStatus', 'Kode berubah. Klik "Periksa kode soal".', '');
+      }
+      saveState();
+    });
+
+    document.querySelectorAll('.mode-tab').forEach(b => b.addEventListener('click', () => {
+      sourceMode = b.dataset.mode;
+      showSourceMode();
+      saveState();
+    }));
+
+    window.addEventListener('resize', () => {
+      updateDeviceUI();
+      updateDuckCountUI(false);
+    });
+
+    /* =========================================================================
+       GENERATOR & PENGELOLA BANK SOAL
+       ========================================================================= */
+    function makeMathQuestion() {
+      const level = $('level').value;
+      const max = level === 'easy' ? 25 : level === 'medium' ? 60 : 120;
+      let op = $('operation').value;
+      if (op === 'mix') op = ['add', 'sub', 'mul', 'div'][randInt(0, 3)];
+      let a, b, r, symbol;
+      if (op === 'add') {
+        a = randInt(1, max); b = randInt(1, max); r = a + b;
+        while (r > max) { a = randInt(1, max); b = randInt(1, max); r = a + b; }
+        symbol = '+';
+      } else if (op === 'sub') {
+        a = randInt(1, max); b = randInt(1, a); r = a - b;
+        symbol = '−';
+      } else if (op === 'mul') {
+        const cap = level === 'easy' ? 5 : level === 'medium' ? 10 : 12;
+        a = randInt(1, cap); b = randInt(1, cap); r = a * b;
+        symbol = '×';
+      } else {
+        b = randInt(1, level === 'easy' ? 5 : 12);
+        r = randInt(1, level === 'easy' ? 5 : level === 'medium' ? 10 : 12);
+        a = b * r;
+        if (a > max) { b = randInt(1, 5); r = randInt(1, Math.max(1, Math.floor(max / b))); a = b * r; }
+        symbol = '÷';
+      }
+      return { q: `${a} ${symbol} ${b} = ?`, a: String(r) };
+    }
+
+    function normalizeQuestion(q) {
+      const item = {
+        q: String(q.q ?? q.soal ?? '').trim(),
+        a: String(q.a ?? q.jawaban ?? '').trim(),
+        w1: String(q.w1 ?? ''),
+        w2: String(q.w2 ?? ''),
+        w3: String(q.w3 ?? '')
+      };
+      return (!item.q || !item.a) ? null : item;
+    }
+
+    function newQuestion() {
+      if (sourceMode === 'default') return makeMathQuestion();
+
+      const bank = sourceMode === 'modular'
+        ? MODULAR_QUESTION_BANK.map(normalizeQuestion).filter(Boolean)
+        : sourceMode === 'firebase' ? firebaseBank : customBank;
+
+      if (!bank.length) throw new Error('Bank soal kosong. Periksa sumber soal terlebih dahulu.');
+
+      let available = bank.map((_, i) => i).filter(i => !usedQuestions.has(i));
+      if (!available.length) {
+        usedQuestions.clear();
+        available = bank.map((_, i) => i);
+      }
+      const idx = available[randInt(0, available.length - 1)];
+      usedQuestions.add(idx);
+      return { ...bank[idx] };
+    }
+
+    function answerText(q) {
+      return String(q.a).split('|')[0].trim();
+    }
+
+    function generatedDistractors(q, count, existing = []) {
+      const out = [];
+      const seen = new Set([
+        ...existing.map(x => String(x).trim().toLowerCase()),
+        ...String(q.a).split('|').map(x => x.trim().toLowerCase())
+      ]);
+      const base = Number(String(q.a).split('|')[0]);
+      let attempts = 0;
+
+      while (out.length < count && attempts < 250) {
+        attempts++;
+        let candidate;
+        if (Number.isFinite(base)) {
+          const delta = randInt(1, Math.max(4, Math.min(18, Math.abs(base) + 5)));
+          candidate = String(base + (Math.random() < 0.5 ? -delta : delta));
+          if (Number(candidate) < 0) candidate = String(base + delta);
+        } else {
+          const fallbackPool = ['Pilihan A', 'Pilihan B', 'Pilihan C', 'Pilihan D', 'Bukan Ini', 'Coba Lagi'];
+          candidate = fallbackPool[out.length] || `Opsi ${out.length + 1}`;
+        }
+        const key = String(candidate).trim().toLowerCase();
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        out.push(String(candidate));
+      }
+      while (out.length < count) out.push(`Opsi ${out.length + 1}`);
+      return out;
+    }
+
+    function getDuckAnswers(q, wrongCount) {
+      const right = answerText(q);
+      const accepted = String(q.a).split('|').map(x => x.trim().toLowerCase());
+      let source = [q.w1, q.w2, q.w3]
+        .map(v => String(v ?? '').trim())
+        .filter(v => v && !accepted.includes(v.toLowerCase()));
+      source = [...new Map(source.map(v => [v.toLowerCase(), v])).values()];
+      let wrong = shuffle(source).slice(0, wrongCount);
+      if (wrong.length < wrongCount) {
+        wrong.push(...generatedDistractors(q, wrongCount - wrong.length, [right, ...wrong]));
+      }
+      return [right, ...wrong.slice(0, wrongCount)];
+    }
+
+    /* =========================================================================
+       GRAFIK VEKTOR SVG: TANGAN TIM & BEBEK
+       ========================================================================= */
+    function handSVG(colorObj, state, playerNumber) {
+      if (state === 'closed') {
+        // Tangan Menggenggam (Tertutup)
+        return `
+          <svg viewBox="0 0 100 110">
+            <!-- Lingkaran target -->
+            <circle cx="50" cy="48" r="30" fill="${colorObj.css}22" stroke="#ffffffaa" stroke-width="2" stroke-dasharray="5 4"/>
+            <!-- Pergelangan tangan -->
+            <rect x="33" y="72" width="34" height="24" rx="8" fill="${colorObj.dark}" stroke="#fff" stroke-width="2.5"/>
+            <!-- Telapak & Jari Menggenggam -->
+            <rect x="24" y="34" width="52" height="44" rx="20" fill="${colorObj.css}" stroke="#fff" stroke-width="3"/>
+            <!-- Lipatan jari mengepal -->
+            <rect x="27" y="32" width="11" height="19" rx="5.5" fill="${colorObj.css}" stroke="#fff" stroke-width="2.2"/>
+            <rect x="38" y="30" width="11" height="21" rx="5.5" fill="${colorObj.css}" stroke="#fff" stroke-width="2.2"/>
+            <rect x="49" y="30" width="11" height="21" rx="5.5" fill="${colorObj.css}" stroke="#fff" stroke-width="2.2"/>
+            <rect x="60" y="33" width="11" height="18" rx="5.5" fill="${colorObj.css}" stroke="#fff" stroke-width="2.2"/>
+            <!-- Ibu jari mengunci di depan -->
+            <rect x="24" y="48" width="32" height="13" rx="6.5" fill="${colorObj.light}" stroke="#fff" stroke-width="2.2"/>
+            <text x="50" y="88" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">P${playerNumber}</text>
+          </svg>
+        `;
+      }
+
+      // Tangan Terbuka (Open Hand)
+      return `
+        <svg viewBox="0 0 100 110">
+          <!-- Lingkaran area tangkap -->
+          <circle cx="50" cy="48" r="32" fill="${colorObj.css}18" stroke="#ffffffcc" stroke-width="2" stroke-dasharray="6 4"/>
+          <!-- Pergelangan tangan -->
+          <rect x="34" y="74" width="32" height="22" rx="8" fill="${colorObj.dark}" stroke="#fff" stroke-width="2.5"/>
+          <!-- 5 Jari Terbuka -->
+          <rect x="16" y="46" width="11" height="24" rx="5.5" transform="rotate(-32 21 58)" fill="${colorObj.css}" stroke="#fff" stroke-width="2.3"/>
+          <rect x="27" y="18" width="10.5" height="32" rx="5.2" transform="rotate(-8 32 34)" fill="${colorObj.css}" stroke="#fff" stroke-width="2.3"/>
+          <rect x="41" y="12" width="11" height="36" rx="5.5" fill="${colorObj.css}" stroke="#fff" stroke-width="2.3"/>
+          <rect x="55" y="16" width="10.5" height="33" rx="5.2" transform="rotate(7 60 32)" fill="${colorObj.css}" stroke="#fff" stroke-width="2.3"/>
+          <rect x="68" y="25" width="10" height="27" rx="5" transform="rotate(18 73 38)" fill="${colorObj.css}" stroke="#fff" stroke-width="2.3"/>
+          <!-- Telapak tangan -->
+          <rect x="26" y="40" width="48" height="38" rx="18" fill="${colorObj.css}" stroke="#fff" stroke-width="2.8"/>
+          <circle cx="50" cy="58" r="10" fill="${colorObj.light}66"/>
+          <text x="50" y="89" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">P${playerNumber}</text>
+        </svg>
+      `;
+    }
+
+    function duckSVG(variant = 0) {
+      const palettes = [
+        { body: '#ffd43b', head: '#ffd43b', wing: '#fcc419', beak: '#ff922b', collar: null },     // Bebek Kuning Klasik
+        { body: '#ffffff', head: '#ffffff', wing: '#e2e8f0', beak: '#ff922b', collar: null },     // Bebek Putih Pekin
+        { body: '#a98467', head: '#2b9348', wing: '#8c6a4f', beak: '#ffd166', collar: '#ffffff' },// Bebek Mallard
+        { body: '#ffb703', head: '#fb8500', wing: '#ffd166', beak: '#e63946', collar: '#ffffff' } // Bebek Mandarin
+      ];
+      const pal = palettes[variant % palettes.length];
+      return `
+        <svg viewBox="0 0 110 90">
+          <!-- Riak air di bawah bebek -->
+          <ellipse cx="54" cy="76" rx="36" ry="8" fill="none" stroke="#ffffffaa" stroke-width="2.5"/>
+          <!-- Ekor -->
+          <path d="M22 52 L10 42 L25 44 Z" fill="${pal.body}" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+          <!-- Badan Bebek -->
+          <ellipse cx="52" cy="56" rx="30" ry="20" fill="${pal.body}" stroke="#1e293b" stroke-width="2.3"/>
+          <!-- Kepala Bebek -->
+          <circle cx="72" cy="30" r="16" fill="${pal.head}" stroke="#1e293b" stroke-width="2.3"/>
+          ${pal.collar ? `<path d="M60 42 Q72 46 83 41" fill="none" stroke="${pal.collar}" stroke-width="3.5" stroke-linecap="round"/>` : ''}
+          <!-- Paruh Bebek -->
+          <path d="M85 28 Q103 26 101 34 Q91 38 84 34 Z" fill="${pal.beak}" stroke="#1e293b" stroke-width="2"/>
+          <!-- Mata -->
+          <circle cx="76" cy="26" r="3" fill="#0f172a"/>
+          <circle cx="77" cy="25" r="1.1" fill="#ffffff"/>
+          <!-- Sayap -->
+          <path d="M36 54 Q52 44 64 56 Q50 67 36 54 Z" fill="${pal.wing}" stroke="#1e293b" stroke-width="2"/>
+        </svg>
+      `;
+    }
+
+    /* =========================================================================
+       INISIALISASI PEMAIN, ANALOG VIRTUAL & MULTI-TOUCH INDEPENDEN
+       ========================================================================= */
+    function initPlayers() {
+      usedQuestions.clear();
+      players = Array.from({ length: selectedCount }, (_, id) => ({
+        id,
+        color: TEAM_COLORS[id],
+        score: 0,
+        question: null,
+        questionNo: 0,
+        // Koordinat ternormalisasi (0..1) di dalam #arena
+        x: (id + 1) / (selectedCount + 1),
+        y: 0.65,
+        vx: 0,
+        vy: 0,
+        joyPointerId: null,
+        heldDuckId: null,
+        busy: false,
+        finished: false,
+        lastActionAt: 0
+      }));
+
+      $('questionArea').style.setProperty('--count', selectedCount);
+      $('controlArea').style.setProperty('--count', selectedCount);
+
+      $('questionArea').innerHTML = players.map(p => `
+        <article class="q-card" id="qCard${p.id}" style="--pc:${p.color.css}">
+          <div class="q-head">
+            <span>✋ TIM ${p.color.name}</span>
+            <span class="q-score" id="score${p.id}">0 / ${targetScore}</span>
+          </div>
+          <div class="q-text" id="question${p.id}">Siap bermain?</div>
+          <div class="q-feedback" id="feedback${p.id}">Arahkan tangan &amp; tangkap bebek!</div>
+        </article>
+      `).join('');
+
+      $('controlArea').innerHTML = players.map(p => `
+        <div class="control-card" style="--pc:${p.color.css}">
+          <div class="control-header">
+            <span>P${p.id + 1} · ${p.color.name}</span>
+            <span class="hand-state-pill" id="statePill${p.id}">TERBUKA</span>
+          </div>
+          <div class="control-body">
+            <div class="analog-base" id="analogBase${p.id}" data-p="${p.id}" aria-label="Analog pemain ${p.id + 1}">
+              <div class="analog-knob" id="analogKnob${p.id}"></div>
+            </div>
+            <div class="action-stack">
+              <button type="button" class="act-btn grab-btn" id="grabBtn${p.id}" data-p="${p.id}">✊ TANGKAP</button>
+              <button type="button" class="act-btn collect-btn" id="collectBtn${p.id}" data-p="${p.id}" disabled>🧺 AMBIL</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      $('handLayer').innerHTML = players.map(p => `
+        <div class="hand-unit" id="hand${p.id}" style="--pc:${p.color.css}; left:${p.x * 100}%; top:${p.y * 100}%">
+          <div class="hand-art" id="handArt${p.id}">${handSVG(p.color, 'open', p.id + 1)}</div>
+          <div class="hand-tag">P${p.id + 1} · ${p.color.name}</div>
+        </div>
+      `).join('');
+
+      bindMultiTouchControls();
+    }
+
+    function updatePlayerHandUI(p) {
+      const handEl = $('hand' + p.id);
+      const artEl = $('handArt' + p.id);
+      const grabBtn = $('grabBtn' + p.id);
+      const collectBtn = $('collectBtn' + p.id);
+      const pill = $('statePill' + p.id);
+
+      const isHolding = p.heldDuckId !== null;
+      if (handEl) handEl.classList.toggle('grabbing', isHolding);
+      if (artEl) artEl.innerHTML = handSVG(p.color, isHolding ? 'closed' : 'open', p.id + 1);
+
+      if (grabBtn) {
+        if (isHolding) {
+          grabBtn.textContent = '🖐️ LEPASKAN';
+          grabBtn.classList.add('release-mode');
+        } else {
+          grabBtn.textContent = '✊ TANGKAP';
+          grabBtn.classList.remove('release-mode');
+        }
+      }
+
+      if (collectBtn) {
+        collectBtn.disabled = !isHolding;
+      }
+
+      if (pill) {
+        pill.textContent = isHolding ? 'MEMEGANG BEBEK' : 'TERBUKA';
+        pill.classList.toggle('holding', isHolding);
+      }
+    }
+
+    function bindMultiTouchControls() {
+      players.forEach(p => {
+        const base = $('analogBase' + p.id);
+        const knob = $('analogKnob' + p.id);
+        const grabBtn = $('grabBtn' + p.id);
+        const collectBtn = $('collectBtn' + p.id);
+
+        const updateJoystick = (clientX, clientY) => {
+          const rect = base.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          const maxR = rect.width * 0.36;
+          let dx = clientX - cx;
+          let dy = clientY - cy;
+          const dist = Math.hypot(dx, dy);
+          if (dist > maxR) {
+            dx = (dx / dist) * maxR;
+            dy = (dy / dist) * maxR;
+          }
+          knob.style.transform = `translate(${dx}px, ${dy}px)`;
+          const nx = dx / maxR;
+          const ny = dy / maxR;
+          p.vx = Math.abs(nx) < 0.12 ? 0 : nx;
+          p.vy = Math.abs(ny) < 0.12 ? 0 : ny;
+        };
+
+        const resetJoystick = () => {
+          p.joyPointerId = null;
+          p.vx = 0;
+          p.vy = 0;
+          knob.style.transform = 'translate(0px, 0px)';
+        };
+
+        base.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          if (gameState !== 'PLAYING' || p.joyPointerId !== null) return;
+          p.joyPointerId = e.pointerId;
+          try { base.setPointerCapture(e.pointerId); } catch (_) {}
+          updateJoystick(e.clientX, e.clientY);
+        });
+
+        base.addEventListener('pointermove', e => {
+          if (e.pointerId !== p.joyPointerId) return;
+          e.preventDefault();
+          updateJoystick(e.clientX, e.clientY);
+        });
+
+        const endPointer = e => {
+          if (e.pointerId !== p.joyPointerId) return;
+          resetJoystick();
+        };
+        base.addEventListener('pointerup', endPointer);
+        base.addEventListener('pointercancel', endPointer);
+
+        // Tombol Tangkap / Lepaskan (Instant PointerDown + Debounce)
+        grabBtn.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          const now = performance.now();
+          if (now - p.lastActionAt < 170) return;
+          p.lastActionAt = now;
+          toggleCatchOrRelease(p.id);
+        });
+
+        // Tombol Ambil Bebek
+        collectBtn.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          const now = performance.now();
+          if (now - p.lastActionAt < 170) return;
+          p.lastActionAt = now;
+          collectHeldDuck(p.id);
+        });
+      });
+    }
+
+    // Dukungan Keyboard Tambahan untuk Laptop (P1: WASD + Space/E, P2: Panah + Enter/Shift)
+    const keysDown = new Set();
+    window.addEventListener('keydown', e => {
+      if (gameState !== 'PLAYING') return;
+      const code = e.code;
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) {
+        e.preventDefault();
+      }
+      if (!keysDown.has(code)) {
+        keysDown.add(code);
+        if (code === 'Space' && players[0]) toggleCatchOrRelease(0);
+        if (code === 'KeyE' && players[0]) collectHeldDuck(0);
+        if (code === 'Enter' && players[1]) toggleCatchOrRelease(1);
+        if (code === 'ShiftRight' && players[1]) collectHeldDuck(1);
+      }
+      syncKeyboardVectors();
+    });
+
+    window.addEventListener('keyup', e => {
+      keysDown.delete(e.code);
+      if (gameState === 'PLAYING') syncKeyboardVectors();
+    });
+
+    function syncKeyboardVectors() {
+      if (players[0] && players[0].joyPointerId === null) {
+        let kx = (keysDown.has('KeyD') ? 1 : 0) - (keysDown.has('KeyA') ? 1 : 0);
+        let ky = (keysDown.has('KeyS') ? 1 : 0) - (keysDown.has('KeyW') ? 1 : 0);
+        const len = Math.hypot(kx, ky) || 1;
+        players[0].vx = kx / len;
+        players[0].vy = ky / len;
+      }
+      if (players[1] && players[1].joyPointerId === null) {
+        let kx = (keysDown.has('ArrowRight') ? 1 : 0) - (keysDown.has('ArrowLeft') ? 1 : 0);
+        let ky = (keysDown.has('ArrowDown') ? 1 : 0) - (keysDown.has('ArrowUp') ? 1 : 0);
+        const len = Math.hypot(kx, ky) || 1;
+        players[1].vx = kx / len;
+        players[1].vy = ky / len;
+      }
+    }
+
+    /* =========================================================================
+       LOGIKA BEBEK (SPAWN, GERAK BEBAS, TANGKAP, LEPASKAN, AMBIL)
+       ========================================================================= */
+    let duckUidCounter = 1;
+
+    function createDuckObject(ownerId, value, isCorrect) {
+      const uid = 'duck_' + (duckUidCounter++);
+      const angle = randFloat(0, Math.PI * 2);
+      const x = randFloat(0.1, 0.9);
+      const y = randFloat(0.32, 0.88);
+      const variant = (ownerId + randInt(0, 3)) % 4;
+
+      const el = document.createElement('div');
+      el.className = 'duck';
+      el.id = uid;
+      el.style.left = (x * 100) + '%';
+      el.style.top = (y * 100) + '%';
+      el.innerHTML = `
+        <span class="duck-label"></span>
+        <div class="duck-art">${duckSVG(variant)}</div>
+      `;
+      el.querySelector('.duck-label').textContent = value;
+      $('duckLayer').appendChild(el);
+
+      return {
+        uid,
+        ownerId,
+        value,
+        isCorrect,
+        x,
+        y,
+        dirX: Math.cos(angle),
+        dirY: Math.sin(angle),
+        turnTimer: randFloat(1.2, 3.8),
+        caughtBy: null,
+        el,
+        artEl: el.querySelector('.duck-art')
+      };
+    }
+
+    function spawnDucksForPlayer(p) {
+      // Hapus bebek lama milik pemain ini yang belum terambil
+      ducks = ducks.filter(d => {
+        if (d.ownerId === p.id) {
+          if (d.caughtBy !== null && d.caughtBy !== p.id) {
+            const holder = players[d.caughtBy];
+            if (holder) {
+              holder.heldDuckId = null;
+              updatePlayerHandUI(holder);
+            }
+          }
+          d.el.remove();
+          return false;
+        }
+        return true;
+      });
+
+      const answers = getDuckAnswers(p.question, ducksPerPlayer - 1);
+      answers.forEach((val, idx) => {
+        ducks.push(createDuckObject(p.id, val, idx === 0));
+      });
+    }
+
+    function newPlayerQuestion(p) {
+      p.question = newQuestion();
+      p.questionNo++;
+      $('question' + p.id).textContent = p.question.q;
+      setFeedback(p, `SOAL ${p.questionNo} · TANGKAP & AMBIL BEBEK!`, null);
+    }
+
+    function setFeedback(p, msg, good) {
+      const el = $('feedback' + p.id);
+      if (!el) return;
+      el.textContent = msg;
+      el.className = 'q-feedback ' + (good === true ? 'good' : good === false ? 'bad' : '');
+    }
+
+    // 1. Klik TANGKAP atau LEPASKAN
+    function toggleCatchOrRelease(playerId) {
+      const p = players[playerId];
+      if (gameState !== 'PLAYING' || !p || p.finished || p.busy) return;
+
+      // Jika sedang memegang bebek -> LEPASKAN bebek kembali ke kolam
+      if (p.heldDuckId !== null) {
+        const duck = ducks.find(d => d.uid === p.heldDuckId);
+        p.heldDuckId = null;
+        if (duck) {
+          duck.caughtBy = null;
+          duck.el.classList.remove('caught');
+          duck.el.style.removeProperty('--holder-color');
+          // Beri dorongan arah acak agar berenang menjauh
+          const ang = randFloat(0, Math.PI * 2);
+          duck.dirX = Math.cos(ang);
+          duck.dirY = Math.sin(ang);
+          duck.turnTimer = 2.0;
+        }
+        updatePlayerHandUI(p);
+        setFeedback(p, 'Bebek dilepaskan kembali ke kolam.', null);
+        playSound('release');
+        return;
+      }
+
+      // Jika tangan terbuka -> Coba TANGKAP bebek di dekat tangan
+      const arena = $('arena');
+      const W = arena.clientWidth || 800;
+      const H = arena.clientHeight || 400;
+      const hx = p.x * W;
+      const hy = p.y * H;
+      const grabRadius = Math.max(40, Math.min(W, H) * 0.075);
+
+      let nearestDuck = null;
+      let nearestDist = Infinity;
+
+      for (const d of ducks) {
+        if (d.caughtBy !== null) continue;
+        const dist = Math.hypot(hx - d.x * W, hy - d.y * H);
+        if (dist <= grabRadius && dist < nearestDist) {
+          nearestDist = dist;
+          nearestDuck = d;
+        }
+      }
+
+      if (!nearestDuck) {
+        // Animasi menggenggam sebentar lalu terbuka lagi jika meleset
+        const handEl = $('hand' + p.id);
+        const artEl = $('handArt' + p.id);
+        if (handEl && artEl) {
+          handEl.classList.add('grabbing');
+          artEl.innerHTML = handSVG(p.color, 'closed', p.id + 1);
+          safeTimeout(() => {
+            if (gameState === 'PLAYING' && p.heldDuckId === null) {
+              handEl.classList.remove('grabbing');
+              artEl.innerHTML = handSVG(p.color, 'open', p.id + 1);
+            }
+          }, 220);
+        }
+        setFeedback(p, 'Belum mengenai bebek! Dekatkan tangan ke bebek.', null);
+        playSound('miss');
+        return;
+      }
+
+      // Berhasil menangkap bebek!
+      nearestDuck.caughtBy = p.id;
+      nearestDuck.el.classList.add('caught');
+      nearestDuck.el.style.setProperty('--holder-color', p.color.css);
+      p.heldDuckId = nearestDuck.uid;
+      updatePlayerHandUI(p);
+      setFeedback(p, `Tertangkap "${nearestDuck.value}"! Tekan AMBIL atau LEPASKAN.`, null);
+      playSound('quack');
+    }
+
+    function normalizeAnswer(val) {
+      return String(val ?? '').trim().toLocaleLowerCase('id-ID').replace(/\s+/g, '');
+    }
+
+    function duckMatchesPlayerQuestion(duck, p) {
+      if (!p || !p.question) return false;
+      const accepted = String(p.question.a ?? '').split('|').map(normalizeAnswer).filter(Boolean);
+      return accepted.includes(normalizeAnswer(duck.value));
+    }
+
+    // 2. Setelah ditangkap, klik AMBIL BEBEK pada tombol masing-masing pemain
+    function collectHeldDuck(playerId) {
+      const p = players[playerId];
+      if (gameState !== 'PLAYING' || !p || p.finished || p.busy) return;
+
+      if (p.heldDuckId === null) {
+        setFeedback(p, 'Tangkap bebek dulu dengan tombol TANGKAP!', null);
+        playSound('miss');
+        return;
+      }
+
+      const duck = ducks.find(d => d.uid === p.heldDuckId);
+      if (!duck) {
+        p.heldDuckId = null;
+        updatePlayerHandUI(p);
+        return;
+      }
+
+      p.busy = true;
+      p.heldDuckId = null;
+      updatePlayerHandUI(p);
+
+      const isCorrect = duckMatchesPlayerQuestion(duck, p);
+      const duckOwnerId = duck.ownerId;
+
+      // Animasi bebek masuk ke kartu skor pemain di atas
+      duck.el.classList.remove('caught');
+      duck.el.classList.add('collected');
+      duck.el.style.left = (((p.id + 0.5) / selectedCount) * 100) + '%';
+      duck.el.style.top = '4%';
+
+      safeTimeout(() => {
+        duck.el.remove();
+        ducks = ducks.filter(d => d.uid !== duck.uid);
+
+        // Jika bebek yang diambil milik pemain lain, ganti bebek pemain tersebut
+        if (duckOwnerId !== p.id && gameState === 'PLAYING') {
+          const otherPlayer = players[duckOwnerId];
+          if (otherPlayer && otherPlayer.question) {
+            const answers = getDuckAnswers(otherPlayer.question, 1);
+            const replacementVal = duck.isCorrect ? answerText(otherPlayer.question) : answers[1];
+            ducks.push(createDuckObject(otherPlayer.id, replacementVal, duck.isCorrect));
+          }
+        }
+
+        if (isCorrect) {
+          p.score += 10;
+          setFeedback(p, 'BENAR! +10 POIN 🦆✨', true);
+          playSound('correct');
+        } else {
+          const hadScore = p.score > 0;
+          p.score = Math.max(0, p.score - 5);
+          setFeedback(p, hadScore ? 'SALAH! −5 POIN' : 'SALAH! SKOR TETAP 0', false);
+          playSound('wrong');
+        }
+
+        $('score' + p.id).textContent = `${p.score} / ${targetScore}`;
+
+        if (p.score >= targetScore) {
+          p.finished = true;
+          p.busy = false;
+          finishGame(p);
+          return;
+        }
+
+        if (gameState === 'PLAYING') {
+          newPlayerQuestion(p);
+          spawnDucksForPlayer(p);
+        }
+        p.busy = false;
+      }, 420);
+    }
+
+    /* =========================================================================
+       LOOP ANIMASI UTAMA (GERAK TANGAN ANALOG & GERAK BEBEK)
+       ========================================================================= */
+    function gameLoop(now) {
+      if (gameState !== 'PLAYING') return;
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000 || 0.016);
+      lastFrameTime = now;
+
+      const arena = $('arena');
+      const W = arena.clientWidth || 800;
+      const H = arena.clientHeight || 400;
+
+      // 1. Update Posisi Tangan berdasarkan Analog Virtual
+      const handSpeedPx = Math.max(230, Math.min(W, H) * 0.62);
+      for (const p of players) {
+        if (p.vx !== 0 || p.vy !== 0) {
+          p.x += (p.vx * handSpeedPx * dt) / W;
+          p.y += (p.vy * handSpeedPx * dt) / H;
+          p.x = Math.max(0.04, Math.min(0.96, p.x));
+          p.y = Math.max(0.24, Math.min(0.94, p.y));
+
+          const handEl = $('hand' + p.id);
+          if (handEl) {
+            handEl.style.left = (p.x * 100) + '%';
+            handEl.style.top = (p.y * 100) + '%';
+          }
+        }
+      }
+
+      // 2. Update Posisi Bebek (Berenang bebas atau ikut genggaman tangan)
+      const baseDuckSpeed = DUCK_SPEED_CONFIG[currentSpeedKey]?.pxPerSec || 88;
+      const minX = 0.06, maxX = 0.94;
+      const minY = 0.28, maxY = 0.90;
+
+      for (const d of ducks) {
+        if (d.caughtBy !== null) {
+          const holder = players[d.caughtBy];
+          if (holder) {
+            d.x = holder.x;
+            d.y = Math.min(0.95, holder.y + 0.02);
+            d.el.style.left = (d.x * 100) + '%';
+            d.el.style.top = (d.y * 100) + '%';
+          }
+          continue;
+        }
+
+        d.turnTimer -= dt;
+        if (d.turnTimer <= 0) {
+          d.turnTimer = randFloat(1.4, 4.0);
+          const currentAngle = Math.atan2(d.dirY, d.dirX);
+          const nextAngle = currentAngle + randFloat(-1.35, 1.35);
+          d.dirX = Math.cos(nextAngle);
+          d.dirY = Math.sin(nextAngle);
+        }
+
+        d.x += (d.dirX * baseDuckSpeed * dt) / W;
+        d.y += (d.dirY * baseDuckSpeed * dt) / H;
+
+        // Pantulan halus di tepi kolam peternakan
+        if (d.x < minX) { d.x = minX; d.dirX = Math.abs(d.dirX); }
+        if (d.x > maxX) { d.x = maxX; d.dirX = -Math.abs(d.dirX); }
+        if (d.y < minY) { d.y = minY; d.dirY = Math.abs(d.dirY); }
+        if (d.y > maxY) { d.y = maxY; d.dirY = -Math.abs(d.dirY); }
+
+        d.el.style.left = (d.x * 100) + '%';
+        d.el.style.top = (d.y * 100) + '%';
+
+        // Hadapkan gambar bebek sesuai arah gerak horizontal
+        if (d.artEl) {
+          d.artEl.style.transform = d.dirX < -0.05 ? 'scaleX(-1)' : 'scaleX(1)';
+        }
+      }
+
+      animFrameId = requestAnimationFrame(gameLoop);
+    }
+
+    /* =========================================================================
+       TRANSISI STATE: START_SCREEN -> PLAYING -> GAME_OVER -> RESET TOTAL
+       ========================================================================= */
+    function resetGameRuntime() {
+      clearAllTimers();
+      keysDown.clear();
+      ducks.forEach(d => d.el.remove());
+      ducks = [];
+      players = [];
+      usedQuestions.clear();
+      if ($('duckLayer')) $('duckLayer').innerHTML = '';
+      if ($('handLayer')) $('handLayer').innerHTML = '';
+    }
+
+    function startGame() {
+      resetGameRuntime();
+
+      targetScore = +$('target').value;
+      ducksPerPlayer = +$('duckCount').value;
+      currentSpeedKey = $('duckSpeed').value;
+      saveState();
+
+      gameState = 'PLAYING';
+      $('lobby').classList.add('hidden');
+      $('game').classList.remove('hidden');
+      $('overlay').classList.add('hidden');
+
+      $('targetLabel').textContent = `TARGET ${targetScore} POIN`;
+      $('speedLabel').textContent = `KECEPATAN: ${DUCK_SPEED_CONFIG[currentSpeedKey].label}`;
+      $('duckTotalLabel').textContent = `KOLAM PETERNAKAN · ${selectedCount * ducksPerPlayer} BEBEK`;
+
+      initPlayers();
+      players.forEach(p => {
+        newPlayerQuestion(p);
+        spawnDucksForPlayer(p);
+      });
+
+      lastFrameTime = performance.now();
+      animFrameId = requestAnimationFrame(gameLoop);
+
+      playSound('start');
+      startFarmMusic();
+    }
+
+    function finishGame(winner) {
+      gameState = 'GAME_OVER';
+      clearAllTimers();
+
+      $('winnerTitle').textContent = `PEMENANG: TIM ${winner.color.name} (P${winner.id + 1})!`;
+      $('winnerDesc').textContent = `Berhasil mencapai ${targetScore} poin lebih dulu!`;
+      $('winnerScores').innerHTML = [...players]
+        .sort((a, b) => b.score - a.score)
+        .map(p => `
+          <div class="winner-row" style="border-left:6px solid ${p.color.css}">
+            <span>Pemain ${p.id + 1} · Tim ${p.color.name}</span>
+            <strong>${p.score} poin</strong>
+          </div>
+        `).join('');
+
+      $('overlay').classList.remove('hidden');
+      playSound('win');
+    }
+
+    function goHome() {
+      resetGameRuntime();
+      gameState = 'START_SCREEN';
+      $('game').classList.add('hidden');
+      $('overlay').classList.add('hidden');
+      $('lobby').classList.remove('hidden');
+      saveState();
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        exitGameFullscreen();
+      }
+    }
+
+    /* =========================================================================
+       FULLSCREEN & AUDIO MANDIRI (WEB AUDIO API)
+       ========================================================================= */
+    function requestGameFullscreen() {
+      const el = document.documentElement;
+      if (document.fullscreenElement) return Promise.resolve(true);
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+      if (!req) return Promise.resolve(false);
+      try {
+        return Promise.resolve(req.call(el, { navigationUI: 'hide' })).then(() => true).catch(() => false);
+      } catch (e) {
+        return Promise.resolve(false);
+      }
+    }
+
+    function exitGameFullscreen() {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+      if (!exit) return Promise.resolve(false);
+      try {
+        return Promise.resolve(exit.call(document)).then(() => true).catch(() => false);
+      } catch (e) {
+        return Promise.resolve(false);
+      }
+    }
+
+    function toggleGameFullscreen() {
+      if (document.fullscreenElement || document.webkitFullscreenElement) return exitGameFullscreen();
+      return requestGameFullscreen();
+    }
+
+    function syncFullscreenButton() {
+      const active = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      if ($('fullscreenBtn')) $('fullscreenBtn').textContent = active ? '⛶ KELUAR FULLSCREEN' : '⛶ FULLSCREEN';
+    }
+
+    document.addEventListener('fullscreenchange', syncFullscreenButton);
+    document.addEventListener('webkitfullscreenchange', syncFullscreenButton);
+
+    $('start').addEventListener('click', () => {
+      try {
+        setStatus('startStatus', '');
+        saveState();
+        if (sourceMode === 'firebase' && (!firebaseBank.length || cachedFirebaseCode !== $('firebaseCode').value.trim().toUpperCase())) {
+          throw new Error('Periksa kode soal terlebih dahulu.');
+        }
+        if (sourceMode === 'excel' && !customBank.length) {
+          throw new Error('Silakan baca file Excel terlebih dahulu.');
+        }
+        requestGameFullscreen();
+        startGame();
+      } catch (e) {
+        setStatus('startStatus', e.message, 'err');
+      }
+    });
+
+    $('fullscreenBtn').onclick = () => {
+      toggleGameFullscreen().then(ok => {
+        if (!ok) $('fullscreenBtn').textContent = '⛶ TIDAK DIDUKUNG';
+      });
+    };
+
+    $('back').onclick = goHome;
+    $('overlayMenu').onclick = goHome;
+    $('restart').onclick = startGame;
+    $('playAgain').onclick = startGame;
+
+    $('soundToggle').onclick = () => {
+      soundOn = !soundOn;
+      $('soundToggle').textContent = soundOn ? '🔊 SUARA ON' : '🔇 SUARA OFF';
+      if (soundOn) {
+        playSound('quack');
+        if (gameState === 'PLAYING') startFarmMusic();
+      } else if (musicTimer) {
+        clearInterval(musicTimer);
+        musicTimer = null;
+      }
+    };
+
+    function getAudioCtx() {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function startFarmMusic() {
+      if (!soundOn || musicTimer) return;
+      try {
+        const ctx = getAudioCtx();
+        const melody = [261.63, 329.63, 392.00, 329.63, 293.66, 349.23, 440.00, 349.23, 261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 246.94];
+        musicStep = 0;
+        musicTimer = setInterval(() => {
+          if (!soundOn || gameState !== 'PLAYING') return;
+          const now = ctx.currentTime;
+          const freq = melody[musicStep++ % melody.length];
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.016, now + 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.45);
+        }, 420);
+      } catch (e) {}
+    }
+
+    function playSound(type) {
+      if (!soundOn) return;
+      try {
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
+
+        if (type === 'quack') {
+          // Efek suara bebek "Kwek!" sintetis
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(250, now + 0.14);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.07, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.17);
+          return;
+        }
+
+        const seq =
+          type === 'correct' ? [587.33, 783.99, 1046.5] :
+          type === 'wrong'   ? [230, 165] :
+          type === 'win'     ? [523.25, 659.25, 783.99, 1046.5] :
+          type === 'release' ? [480, 360] :
+          type === 'miss'    ? [190] : [440, 587.33];
+
+        seq.forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = f;
+          gain.gain.setValueAtTime(0.0001, now + i * 0.06);
+          gain.gain.linearRampToValueAtTime(0.055, now + i * 0.06 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.06 + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.06);
+          osc.stop(now + i * 0.06 + 0.2);
+        });
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       KONEKSI KODE SOAL FIREBASE & IMPOR / TEMPLATE EXCEL
+       ========================================================================= */
+    $('checkCode').onclick = async () => {
+      const code = $('firebaseCode').value.trim().toUpperCase();
+      if (!code) return setStatus('codeStatus', 'Masukkan kode soal terlebih dahulu.', 'err');
+      if (cachedFirebaseCode === code && firebaseBank.length) {
+        setStatus('codeStatus', `✓ ${firebaseBank.length} soal tersimpan siap digunakan.`, 'ok');
+        sourceMode = 'firebase';
+        showSourceMode();
+        saveState();
+        return;
+      }
+      setStatus('codeStatus', 'Memeriksa database…');
+      if (!db) return setStatus('codeStatus', 'Firebase tidak tersedia. Periksa koneksi internet.', 'err');
+      const m = code.match(/^K([1-6])/);
+      if (!m) return setStatus('codeStatus', 'Format kode tidak sesuai. Contoh: K3MTK-01', 'err');
+      try {
+        const snap = await db.ref(`DRIVE_SOAL/KELAS_${m[1]}/${code}`).once('value');
+        if (!snap.exists()) throw new Error('Kode tidak ditemukan.');
+        const data = snap.val();
+        firebaseBank = (Array.isArray(data.list_soal) ? data.list_soal : []).map(normalizeQuestion).filter(Boolean);
+        if (!firebaseBank.length) throw new Error('Daftar soal kosong atau format tidak sesuai.');
+        cachedFirebaseCode = code;
+        sourceMode = 'firebase';
+        showSourceMode();
+        setStatus('codeStatus', `✓ ${firebaseBank.length} soal berhasil dimuat & tersimpan.`, 'ok');
+        saveState();
+      } catch (e) {
+        firebaseBank = [];
+        cachedFirebaseCode = '';
+        saveState();
+        setStatus('codeStatus', 'Gagal: ' + e.message, 'err');
+      }
+    };
+
+    $('uploadExcel').onclick = async () => {
+      const file = $('excelFile').files[0];
+      if (!file) {
+        if (customBank.length) {
+          setStatus('excelStatus', `✓ ${customBank.length} soal tersimpan${window.savedExcelName ? ' · ' + window.savedExcelName : ''}.`, 'ok');
+          return;
+        }
+        return setStatus('excelStatus', 'Pilih file Excel terlebih dahulu.', 'err');
+      }
+      if (!window.XLSX) return setStatus('excelStatus', 'Pustaka Excel belum termuat.', 'err');
+      try {
+        const data = new Uint8Array(await file.arrayBuffer());
+        const wb = XLSX.read(data, { type: 'array' });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 });
+        const parsed = rows.slice(1).map(r => normalizeQuestion({ q: r[0], a: r[1], w1: r[2], w2: r[3], w3: r[4] })).filter(Boolean);
+        if (!parsed.length) throw new Error('Tidak ditemukan baris soal yang valid.');
+        customBank = parsed;
+        window.savedExcelName = file.name;
+        sourceMode = 'excel';
+        showSourceMode();
+        setStatus('excelStatus', `✓ ${customBank.length} soal berhasil dibaca & disimpan.`, 'ok');
+        saveState();
+      } catch (e) {
+        setStatus('excelStatus', 'Gagal membaca file: ' + e.message, 'err');
+      }
+    };
+
+    $('downloadTemplate').onclick = () => {
+      if (!window.XLSX) return alert('Pustaka Excel belum termuat.');
+      const ws = XLSX.utils.aoa_to_sheet([
+        ['Soal (q)', 'Jawaban Benar (a)', 'Opsi Salah 1 (w1)', 'Opsi Salah 2 (w2)', 'Opsi Salah 3 (w3)'],
+        ['Hewan ternak yang bertelur', 'Bebek', 'Sapi', 'Kambing', 'Kuda'],
+        ['12 + 8 = ?', '20', '18', '22', '24']
+      ]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Template Soal');
+      XLSX.writeFile(wb, 'Template_Soal_Tangkap_Bebek.xlsx');
+    };
+  </script>
+</body>
+</html>
